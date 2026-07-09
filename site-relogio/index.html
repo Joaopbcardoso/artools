@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACE - Especial Collection</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify (Design System Pattern) -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syncopate:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <style>
+        :root {
+            /* Aura Design System Tokens */
+            --bg-main: #FFFFFF;
+            --text-primary: #1C1C1C;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            /* Hide scrollbar for a cleaner feel (Lenis will handle smooth motion) */
+            overflow-x: hidden;
+        }
+
+        /* ---------------------------------
+           Bento Box Animations & Effects
+           --------------------------------- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(2rem);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+
+        .flashlight-card {
+            position: relative;
+        }
+        .flashlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0px;
+            background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(255, 255, 255, 0.08), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 2;
+            border-radius: inherit;
+        }
+        .flashlight-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Tipografia Específica do Relógio */
+        .font-geometric {
+            font-family: 'Syncopate', sans-serif;
+        }
+
+        /* Efeito de texto com contorno (Outline) */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px var(--text-primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        @media (min-width: 768px) {
+            .text-outline {
+                -webkit-text-stroke: 2px var(--text-primary);
+            }
+        }
+
+        /* O Clip-path inicial em 0. O GSAP vai animar até 100% */
+        .text-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: var(--text-primary);
+            -webkit-text-stroke: 0px transparent;
+            clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);
+            will-change: clip-path;
+        }
+
+        /* Microinteração da Navbar */
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background-color: var(--text-primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Aura Design System: Beam Button */
+        .beam-button {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .beam-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .beam-button:hover::before {
+            left: 100%;
+        }
+
+        /* Aura Design System: Glow Effect */
+        .glow-on-hover {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glow-on-hover:hover {
+            box-shadow: 0 0 35px rgba(28, 28, 28, 0.15);
+            transform: translateY(-4px);
+        }
+
+        /* Animação suave para a seta piscando */
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(6px);
+            }
+        }
+
+        .animate-blink {
+            animation: blink 2.5s ease-in-out infinite;
+        }
+
+        /* Scrollbar customizada e elegante */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #e5e5e5;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #cccccc;
+        }
+
+        #heroCanvas {
+            width: 100%;
+            height: 100vh;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+
+    <!-- Wrapper do Scrollytelling para não travar a altura do site inteiro -->
+    <div id="hero-scroll-container" class="relative h-[500vh]">
+
+        <!-- Container fixo (Sticky) que permanece na tela durante o scroll -->
+        <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center bg-white">
+
+        <!-- Elemento Central: CANVAS Alta Performance (Substitui o Video) -->
+        <!-- O Canvas recebe o parallax antigravidade pelo GSAP -->
+        <div id="canvasWrapper"
+            class="absolute inset-0 w-full h-full flex items-center justify-center z-0 will-change-transform bg-white">
+            <canvas id="heroCanvas" class="block"></canvas>
+        </div>
+
+        <!-- Camada de UI (Navbar, Textos e Comandos) - Animada pelo GSAP -->
+        <div id="uiLayer" class="absolute inset-0 w-full h-full z-10 will-change-transform pointer-events-auto">
+            
+            <!-- Wrapper Interno para isolar a Animação de Entrada do GSAP do ScrollTrigger -->
+            <div id="uiLayerInner" class="w-full h-full flex flex-col">
+
+            <!-- Fundo gradiente para garantir leitura sobre o relógio -->
+            <div
+                class="absolute inset-0 w-full md:w-[60%] lg:w-[50%] bg-gradient-to-r from-white via-white/95 to-transparent pointer-events-none">
+            </div>
+
+            <!-- Navbar -->
+            <nav class="absolute top-0 left-0 w-full p-6 lg:px-12 flex justify-between items-center z-50">
+                <div class="text-2xl font-geometric font-bold tracking-widest text-stone-900">SPACE</div>
+                <div class="hidden md:flex gap-12 text-[10px] font-semibold tracking-[0.25em] text-stone-900 uppercase">
+                    <a href="#" class="nav-link">Design</a>
+                    <a href="#" class="nav-link">Technology</a>
+                    <a href="#" class="nav-link">Specs</a>
+                </div>
+                <div>
+                    <a href="#" class="hover:opacity-60 transition-opacity">
+                        <iconify-icon class="text-2xl text-stone-900" icon="solar:bag-heart-linear"></iconify-icon>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Elementos de Texto e Comandos à Esquerda -->
+            <div
+                class="relative z-10 w-full md:w-[50%] lg:w-[45%] h-full flex flex-col justify-center px-8 md:pl-12 lg:pl-20">
+
+                <h1
+                    class="text-[2.5rem] sm:text-5xl md:text-5xl lg:text-6xl xl:text-[4.5rem] leading-[1.1] font-geometric font-bold text-stone-900 mb-8 tracking-tighter">
+                    O RELÓGIO<br>
+                    <span class="text-outline">
+                        MAIS TECNOLÓGICO
+                        <!-- Span de preenchimento animado pelo GSAP ScrollTrigger -->
+                        <span class="text-fill" aria-hidden="true">MAIS TECNOLÓGICO</span>
+                    </span><br>
+                    DO MUNDO.
+                </h1>
+
+                <p class="text-stone-500 text-sm lg:text-base max-w-md leading-relaxed font-light mb-10">
+                    A Space Special Collection redefine o equilíbrio entre engenharia aeroespacial, precisão
+                    cronográfica e design minimalista. Feito para mentes que exigem perfeição a cada segundo.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <!-- CTA Primário (Aura DS) -->
+                    <button
+                        class="beam-button bg-stone-900 text-white px-8 py-4 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 flex items-center gap-2 glow-on-hover shadow-xl w-full sm:w-auto justify-center">
+                        Comprar Agora
+                        <iconify-icon class="text-lg" icon="solar:arrow-right-bold-duotone"></iconify-icon>
+                    </button>
+                    <!-- CTA Secundário (Vidro) -->
+                    <button
+                        class="border border-stone-200 text-stone-900 px-8 py-4 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 hover:border-stone-400 bg-white/50 backdrop-blur-md hover:bg-white/70 shadow-sm w-full sm:w-auto text-center">
+                        Explorar &darr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rodapé Central -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-50">
+                <span class="text-[9px] font-mono tracking-[0.3em] text-stone-400">SCROLL TO CONTROL</span>
+                <iconify-icon class="animate-blink text-2xl text-stone-400"
+                    icon="solar:mouse-circle-linear"></iconify-icon>
+            </div>
+            
+            <!-- FECHA O WRAPPER INTERNO DA UI -->
+            </div>
+        </div>
+
+        <!-- Indicador Lateral Direita -->
+        <div
+            class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-4 z-50 mix-blend-difference text-white">
+            <span class="text-[10px] font-mono font-medium tracking-widest">01</span>
+            <div class="w-[2px] h-[150px] bg-stone-200 relative overflow-hidden rounded-full">
+                <!-- Barra animada pelo GSAP -->
+                <div id="progressBar" class="absolute top-0 left-0 w-full bg-white will-change-transform"
+                    style="height: 0%;"></div>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- FECHA O CONTAINER DO HERO SCROLL -->
+    </div>
+
+    <!-- NOVA SEÇÃO BENTO BOX: FEATURES -->
+    <section id="features" class="relative z-20 bg-white py-24 md:py-32 px-6 lg:px-12 border-t border-stone-200">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="mb-16 md:mb-24 max-w-2xl reveal">
+                <span class="text-xs font-mono uppercase text-stone-400 block mb-4 tracking-widest">02 / Engineering</span>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tighter text-stone-900 mb-6">Designed for the unknown.</h2>
+                <p class="text-lg text-stone-500 font-light leading-relaxed">
+                    A linha de relógios Space traz designs futuristas com um acabamento que remete à exploração espacial e ao universo.
+                </p>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 auto-rows-[minmax(300px,_auto)] gap-6">
+                
+                <!-- 1. Inspiração (Large Square - span 7) -->
+                <div class="md:col-span-7 bg-stone-50 rounded-3xl p-10 md:p-14 flex flex-col justify-between glow-on-hover reveal border border-stone-100">
+                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8">01 / Inspiration</span>
+                    <div class="mt-10">
+                        <h3 class="text-4xl md:text-5xl font-bold tracking-tight text-stone-900 mb-6 leading-tight">Painéis de naves e buracos negros.</h3>
+                        <p class="text-stone-500 max-w-md text-lg">Mostradores que lembram a complexidade do sistema solar e a vastidão do espaço.</p>
+                    </div>
+                </div>
+
+                <!-- 2. Visor (Tall - span 5) com Imagem de Fundo -->
+                <div class="md:col-span-5 bg-stone-900 text-white rounded-3xl p-10 flex flex-col justify-end glow-on-hover reveal delay-100 relative overflow-hidden group min-h-[450px]">
+                    <!-- Espaço de Imagem -->
+                    <!-- Dica: Você pode trocar esse src pelo caminho da foto real do relógio depois -->
+                    <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1000&auto=format&fit=crop" 
+                         alt="Space texture" 
+                         class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-1000">
+                    
+                    <!-- Fundo em gradiente para garantir a leitura do texto sobre a imagem -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/40 to-transparent"></div>
+
+                    <div class="relative z-10">
+                        <span class="text-[10px] font-mono text-stone-300 uppercase tracking-widest mb-4 block drop-shadow-md">02 / Display</span>
+                        <h3 class="text-3xl font-bold tracking-tight mb-4 text-white drop-shadow-lg">Ilusão de Ótica<br>Hiperbrilhante.</h3>
+                        <p class="text-stone-200 drop-shadow-md text-sm">Display digital retangular ou analógico com acabamento de altíssimo contraste, projetado para legibilidade imediata em ambientes extremos.</p>
+                    </div>
+                </div>
+
+                <!-- 3. Construção (Wide - span 7) -->
+                <div class="md:col-span-7 bg-stone-900 text-white rounded-3xl p-10 md:p-12 flex flex-col justify-between glow-on-hover reveal delay-200">
+                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">03 / Build</span>
+                    <div class="mt-6">
+                        <h3 class="text-4xl font-bold tracking-tight mb-4">Metal, Policarbonato<br>e Resina.</h3>
+                        <p class="text-stone-400 max-w-md text-lg">Caixas robustas forjadas para resistir. Pulseiras ultra-resistentes em malha metálica ou silicone balístico, projetadas para uso ininterrupto.</p>
+                    </div>
+                </div>
+
+                <!-- 4. Funcionalidade (Square - span 5) -->
+                <div class="md:col-span-5 bg-[#141414] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal delay-300 flashlight-card border border-stone-800" onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                    <div class="relative z-10 h-full flex flex-col justify-between">
+                        <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">04 / Performance</span>
+                        <div>
+                            <iconify-icon icon="solar:shield-check-bold-duotone" class="text-5xl text-stone-300 mb-6"></iconify-icon>
+                            <h3 class="text-3xl font-bold tracking-tight text-white mb-4">Sobrevivência<br>de 3 ATM.</h3>
+                            <p class="text-stone-400">Resistência brutal à profundidade de 30 metros. Equipado com cronógrafo de precisão quântica, calendário perpétuo e alarme tático de sobrevivência.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Motores Nativos: Lenis & GSAP Canvas Engine -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. INICIALIZAÇÃO LENIS (SMOOTH SCROLL GLOBAL)
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                direction: 'vertical',
+                gestureDirection: 'vertical',
+                smooth: true,
+                mouseMultiplier: 1,
+                smoothTouch: false,
+                touchMultiplier: 2,
+                infinite: false,
+            });
+
+            // Conectar Lenis ao requestAnimationFrame
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            // 2. ENGENHARIA DE EXTRAÇÃO DE FRAMES IN-MEMORY (CANVAS)
+            gsap.registerPlugin(ScrollTrigger);
+
+            const canvas = document.getElementById("heroCanvas");
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+            // Define resolução interna Full HD para garantir máxima nitidez do relógio
+            canvas.width = 1920;
+            canvas.height = 1080;
+
+            const frameCount = 120; // Extrairemos 120 frames para a animação
+            const frames = [];
+            let framesLoaded = 0;
+
+            // Criar vídeo oculto em memória para forçar o decode síncrono
+            const video = document.createElement("video");
+            video.src = "video-parallax-horizontal.mp4"; // Restaurado para o arquivo correto
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = "auto";
+
+            // Canvas em memória para extração (não polui a tela do usuário)
+            const offCtx = document.createElement("canvas");
+            offCtx.width = canvas.width;
+            offCtx.height = canvas.height;
+            const offContext = offCtx.getContext("2d");
+
+            // Processamento Hero-First (Carregamento Imediato)
+            video.addEventListener("loadedmetadata", async () => {
+                const duration = video.duration;
+                if (!duration || !isFinite(duration)) {
+                    initGSAP(true);
+                    return;
+                }
+
+                // 1. Renderiza o Primeiro Frame IMEDIATAMENTE (Hero First)
+                video.currentTime = 0;
+                await new Promise((resolve) => {
+                    const onSeeked = () => {
+                        video.removeEventListener('seeked', onSeeked);
+                        resolve();
+                    };
+                    video.addEventListener('seeked', onSeeked);
+                });
+
+                // Otimização VRAM: Tenta extrair nativamente (GPU). Se falhar, faz via Canvas Base64 (fallback)
+                try {
+                    frames[0] = await createImageBitmap(video);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(frames[0], 0, 0, canvas.width, canvas.height);
+                    initGSAP(false);
+                } catch (e) {
+                    offContext.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const img0 = new Image();
+                    img0.onload = () => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img0, 0, 0, canvas.width, canvas.height);
+                        initGSAP(false);
+                    };
+                    img0.src = offCtx.toDataURL("image/jpeg", 0.6); // JPEG é codificado mais rápido
+                    frames[0] = img0;
+                }
+                framesLoaded++;
+
+                // 2. Continua carregando o resto em background (Asynchronous Preload)
+                extractFramesAsync(duration);
+            });
+
+            async function extractFramesAsync(duration) {
+                for (let i = 1; i < frameCount; i++) {
+                    const time = (i / (frameCount - 1)) * duration;
+                    video.currentTime = time;
+
+                    await new Promise((resolve) => {
+                        const onSeeked = () => {
+                            video.removeEventListener('seeked', onSeeked);
+                            resolve();
+                        };
+                        video.addEventListener('seeked', onSeeked);
+                    });
+
+                    // Extração Super Rápida diretamente para a Memória de Vídeo
+                    try {
+                        frames[i] = await createImageBitmap(video);
+                    } catch (e) {
+                        offContext.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const img = new Image();
+                        img.src = offCtx.toDataURL("image/jpeg", 0.6); 
+                        frames[i] = img;
+                    }
+                    framesLoaded++;
+
+                    // YIELD (RESPIRO DE OTIMIZAÇÃO CRÍTICO):
+                    // Desafoga a Main Thread, permitindo que a pessoa scrolle a página SEM TRAVAR
+                    // e que o GSAP consiga interpolar a posição perfeitamente enquanto carrega.
+                    await new Promise(resolve => requestAnimationFrame(resolve));
+                }
+            }
+
+            video.load(); // Dispara o carregamento
+
+            // 3. ANIMAÇÕES GSAP + SCROLLTRIGGER
+            function initGSAP(isFallback = false) {
+                // Blur-In Cinemático na Inicialização da Interface
+                // Aplicado no Inner Wrapper para não conflitar com o ScrollTrigger no #uiLayer
+                gsap.from("#uiLayerInner", {
+                    y: 40,
+                    opacity: 0,
+                    filter: "blur(15px)",
+                    duration: 1.5,
+                    ease: "power3.out",
+                    clearProps: "filter" // Remove o filter ao final para garantir nitidez perfeita nos textos
+                });
+
+                // A) Animação do Efeito de Preenchimento do Texto (Clip-Path)
+                gsap.to(".text-fill", {
+                    clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: "#hero-scroll-container",
+                        start: "top top",
+                        end: () => "+=" + (window.innerHeight * 0.9), // Finaliza aos 90vh
+                        scrub: 0.5 // Leve inércia no preenchimento
+                    }
+                });
+
+                // B) Timeline Principal Scrollytelling
+                const masterTl = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: "#hero-scroll-container",
+                        start: "top top",
+                        end: () => "+=" + (window.innerHeight * 3.5), // Animação termina antes do fundo do container!
+                        scrub: 1.5 // <--- INÉRCIA CINEMATOGRÁFICA (Antigravity Standard)
+                    }
+                });
+
+                // B.1 - Scrubbing do Array de Frames do Canvas
+                if (!isFallback && frames.length > 0) {
+                    const playhead = { frame: 0 };
+                    masterTl.to(playhead, {
+                        frame: frameCount - 1,
+                        snap: "frame", // Força valores inteiros (0, 1, 2...)
+                        ease: "none",
+                        onUpdate: () => {
+                            let index = Math.round(playhead.frame);
+
+                            // Se o frame atual ainda não carregou, busca o último frame disponível (fallback progressivo)
+                            while (index >= 0 && !frames[index]) {
+                                index--;
+                            }
+
+                            // Throttle de Otimização: Só redesenha se houver um novo frame renderizável
+                            if (index >= 0 && frames[index] && window.lastRenderedFrame !== index) {
+                                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(frames[index], 0, 0, canvas.width, canvas.height); // Dimensões exatas fixas
+                                window.lastRenderedFrame = index;
+                            }
+                        }
+                    }, 0); // Inicia no tempo 0 da timeline
+                }
+
+                // B.2 - Indicador Lateral (Barra Vertical)
+                masterTl.to("#progressBar", { height: "100%", ease: "none" }, 0);
+
+                // C) Fade-Out da Interface + Parallax Vertical (Antigravidade + Blur Out)
+                // Usamos outro ScrollTrigger para começar esse efeito apenas depois de X% da rolagem
+
+                // Camada da UI some, sobe e desfoca (Efeito Profundidade de Campo)
+                gsap.to("#uiLayer", {
+                    yPercent: -40,
+                    opacity: 0,
+                    filter: "blur(20px)",
+                    ease: "power1.inOut",
+                    scrollTrigger: {
+                        trigger: "#hero-scroll-container",
+                        start: () => "top top-=" + (window.innerHeight * 0.7), // Começa após 70vh rolado
+                        end: () => "+=" + (window.innerHeight * 1.5),
+                        scrub: true
+                    }
+                });
+
+                // D) Efeito PARALLAX no Relógio (Antigravity Float)
+                // Scale inicial previne que o descolamento exiba o fundo branco da página
+                gsap.fromTo("#heroCanvas", {
+                    scale: 1.15
+                }, {
+                    yPercent: -10,
+                    scale: 1.15,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: "#hero-scroll-container",
+                        start: "top top",
+                        end: () => "+=" + (window.innerHeight * 3.5), // Sincronizado com a masterTl
+                        scrub: true
+                    }
+                });
+
+                // 4. ScrollTrigger.refresh() Obrigatório: Recalcula a altura exata e posições do canvas
+                ScrollTrigger.refresh();
+            }
+
+            // Sincronizar o Lenis com o ScrollTrigger para perfeição nos cálculos matemáticos do GSAP
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+
+            // 5. OBSERVER PARA BENTO BOX (Scroll Animations)
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        });
+    </script>
+</body>
+
+</html>
