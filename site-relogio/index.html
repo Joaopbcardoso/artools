@@ -23,7 +23,7 @@
     <style>
         :root {
             /* Aura Design System Tokens */
-            --bg-main: #FFFFFF;
+            --bg-main: #F3F3F3;
             --text-primary: #1C1C1C;
         }
 
@@ -51,13 +51,22 @@
             transform: translateY(0);
         }
 
-        .delay-100 { transition-delay: 0.1s; }
-        .delay-200 { transition-delay: 0.2s; }
-        .delay-300 { transition-delay: 0.3s; }
+        .delay-100 {
+            transition-delay: 0.1s;
+        }
+
+        .delay-200 {
+            transition-delay: 0.2s;
+        }
+
+        .delay-300 {
+            transition-delay: 0.3s;
+        }
 
         .flashlight-card {
             position: relative;
         }
+
         .flashlight-card::before {
             content: "";
             position: absolute;
@@ -69,6 +78,7 @@
             z-index: 2;
             border-radius: inherit;
         }
+
         .flashlight-card:hover::before {
             opacity: 1;
         }
@@ -190,6 +200,42 @@
             background: #cccccc;
         }
 
+        /* ---------------------------------
+           Infinite Marquee
+           --------------------------------- */
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marquee-container {
+            display: flex;
+            overflow: hidden;
+            user-select: none;
+            background-color: #1C1C1C;
+        }
+
+        .marquee-content {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            min-width: 100%;
+            animation: marquee 30s linear infinite;
+        }
+
+        /* Grid Backgrounds */
+        .grid-bg-dark {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
         #heroCanvas {
             width: 100%;
             height: 100vh;
@@ -205,166 +251,347 @@
     <div id="hero-scroll-container" class="relative h-[500vh]">
 
         <!-- Container fixo (Sticky) que permanece na tela durante o scroll -->
-        <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center bg-white">
+        <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center bg-[#F3F3F3]">
 
-        <!-- Elemento Central: CANVAS Alta Performance (Substitui o Video) -->
-        <!-- O Canvas recebe o parallax antigravidade pelo GSAP -->
-        <div id="canvasWrapper"
-            class="absolute inset-0 w-full h-full flex items-center justify-center z-0 will-change-transform bg-white">
-            <canvas id="heroCanvas" class="block"></canvas>
-        </div>
+            <!-- Elemento Central: CANVAS Alta Performance (Substitui o Video) -->
+            <!-- O Canvas recebe o parallax antigravidade pelo GSAP -->
+            <div id="canvasWrapper"
+                class="absolute inset-0 w-full h-full flex items-center justify-center z-0 will-change-transform bg-[#F3F3F3]">
+                <canvas id="heroCanvas" class="block"></canvas>
+            </div>
 
-        <!-- Camada de UI (Navbar, Textos e Comandos) - Animada pelo GSAP -->
-        <div id="uiLayer" class="absolute inset-0 w-full h-full z-10 will-change-transform pointer-events-auto">
-            
-            <!-- Wrapper Interno para isolar a Animação de Entrada do GSAP do ScrollTrigger -->
-            <div id="uiLayerInner" class="w-full h-full flex flex-col">
+            <!-- Camada de UI (Navbar, Textos e Comandos) - Animada pelo GSAP -->
+            <div id="uiLayer" class="absolute inset-0 w-full h-full z-10 will-change-transform pointer-events-auto">
 
-            <!-- Fundo gradiente para garantir leitura sobre o relógio -->
+                <!-- Wrapper Interno para isolar a Animação de Entrada do GSAP do ScrollTrigger -->
+                <div id="uiLayerInner" class="w-full h-full flex flex-col">
+
+                    <!-- Fundo gradiente para garantir leitura sobre o relógio -->
+                    <div
+                        class="absolute inset-0 w-full md:w-[55%] lg:w-[45%] bg-gradient-to-r from-[#F3F3F3] via-[#F3F3F3]/90 to-transparent pointer-events-none">
+                    </div>
+
+                    <!-- Navbar -->
+                    <nav class="absolute top-0 left-0 w-full p-6 lg:px-12 flex justify-between items-center z-50">
+                        <div class="text-2xl font-geometric font-bold tracking-widest text-stone-900">SPACE</div>
+                        <div
+                            class="hidden md:flex gap-12 text-[10px] font-semibold tracking-[0.25em] text-stone-900 uppercase">
+                            <a href="#" class="nav-link">Design</a>
+                            <a href="#" class="nav-link">Technology</a>
+                            <a href="#" class="nav-link">Specs</a>
+                        </div>
+                        <div>
+                            <a href="#" class="hover:opacity-60 transition-opacity">
+                                <iconify-icon class="text-2xl text-stone-900"
+                                    icon="solar:bag-heart-linear"></iconify-icon>
+                            </a>
+                        </div>
+                    </nav>
+
+                    <!-- Elementos de Texto e Comandos à Esquerda -->
+                    <div
+                        class="relative z-10 w-full md:w-[50%] lg:w-[45%] h-full flex flex-col justify-center px-8 md:pl-12 lg:pl-16 xl:pl-20 mt-12 md:mt-0">
+
+                        <h1
+                            class="text-4xl sm:text-5xl md:text-5xl lg:text-5xl xl:text-6xl leading-[1.1] font-geometric font-bold text-stone-900 mb-6 tracking-tighter">
+                            O RELÓGIO<br>
+                            <span class="text-outline">
+                                MAIS TECNOLÓGICO
+                                <!-- Span de preenchimento animado pelo GSAP ScrollTrigger -->
+                                <span class="text-fill" aria-hidden="true">MAIS TECNOLÓGICO</span>
+                            </span><br>
+                            DO MUNDO.
+                        </h1>
+
+                        <p
+                            class="text-stone-500 text-xs sm:text-sm lg:text-base max-w-sm md:max-w-md leading-relaxed font-light mb-8">
+                            A Space Special Collection redefine o equilíbrio entre engenharia aeroespacial, precisão
+                            cronográfica e design minimalista. Feito para mentes que exigem perfeição a cada segundo.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 md:gap-4">
+                            <!-- CTA Primário (Aura DS) -->
+                            <button
+                                class="beam-button bg-stone-900 text-white px-6 py-3 md:px-8 md:py-4 rounded-full text-[9px] md:text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 flex items-center gap-2 glow-on-hover shadow-xl w-full sm:w-auto justify-center">
+                                Comprar Agora
+                                <iconify-icon class="text-lg md:text-xl"
+                                    icon="solar:arrow-right-bold-duotone"></iconify-icon>
+                            </button>
+                            <!-- CTA Secundário (Vidro) -->
+                            <button
+                                class="border border-stone-200 text-stone-900 px-6 py-3 md:px-8 md:py-4 rounded-full text-[9px] md:text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 hover:border-stone-400 bg-white/50 backdrop-blur-md hover:bg-white/70 shadow-sm w-full sm:w-auto text-center">
+                                Explorar &darr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rodapé Central -->
+                    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-50">
+                        <span class="text-[9px] font-mono tracking-[0.3em] text-stone-400">SCROLL TO CONTROL</span>
+                        <iconify-icon class="animate-blink text-2xl text-stone-400"
+                            icon="solar:mouse-circle-linear"></iconify-icon>
+                    </div>
+
+                    <!-- FECHA O WRAPPER INTERNO DA UI -->
+                </div>
+            </div>
+
+            <!-- Indicador Lateral Direita -->
             <div
-                class="absolute inset-0 w-full md:w-[60%] lg:w-[50%] bg-gradient-to-r from-white via-white/95 to-transparent pointer-events-none">
-            </div>
-
-            <!-- Navbar -->
-            <nav class="absolute top-0 left-0 w-full p-6 lg:px-12 flex justify-between items-center z-50">
-                <div class="text-2xl font-geometric font-bold tracking-widest text-stone-900">SPACE</div>
-                <div class="hidden md:flex gap-12 text-[10px] font-semibold tracking-[0.25em] text-stone-900 uppercase">
-                    <a href="#" class="nav-link">Design</a>
-                    <a href="#" class="nav-link">Technology</a>
-                    <a href="#" class="nav-link">Specs</a>
-                </div>
-                <div>
-                    <a href="#" class="hover:opacity-60 transition-opacity">
-                        <iconify-icon class="text-2xl text-stone-900" icon="solar:bag-heart-linear"></iconify-icon>
-                    </a>
-                </div>
-            </nav>
-
-            <!-- Elementos de Texto e Comandos à Esquerda -->
-            <div
-                class="relative z-10 w-full md:w-[50%] lg:w-[45%] h-full flex flex-col justify-center px-8 md:pl-12 lg:pl-20">
-
-                <h1
-                    class="text-[2.5rem] sm:text-5xl md:text-5xl lg:text-6xl xl:text-[4.5rem] leading-[1.1] font-geometric font-bold text-stone-900 mb-8 tracking-tighter">
-                    O RELÓGIO<br>
-                    <span class="text-outline">
-                        MAIS TECNOLÓGICO
-                        <!-- Span de preenchimento animado pelo GSAP ScrollTrigger -->
-                        <span class="text-fill" aria-hidden="true">MAIS TECNOLÓGICO</span>
-                    </span><br>
-                    DO MUNDO.
-                </h1>
-
-                <p class="text-stone-500 text-sm lg:text-base max-w-md leading-relaxed font-light mb-10">
-                    A Space Special Collection redefine o equilíbrio entre engenharia aeroespacial, precisão
-                    cronográfica e design minimalista. Feito para mentes que exigem perfeição a cada segundo.
-                </p>
-
-                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    <!-- CTA Primário (Aura DS) -->
-                    <button
-                        class="beam-button bg-stone-900 text-white px-8 py-4 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 flex items-center gap-2 glow-on-hover shadow-xl w-full sm:w-auto justify-center">
-                        Comprar Agora
-                        <iconify-icon class="text-lg" icon="solar:arrow-right-bold-duotone"></iconify-icon>
-                    </button>
-                    <!-- CTA Secundário (Vidro) -->
-                    <button
-                        class="border border-stone-200 text-stone-900 px-8 py-4 rounded-full text-[10px] font-bold tracking-[0.15em] uppercase transition-all duration-300 hover:border-stone-400 bg-white/50 backdrop-blur-md hover:bg-white/70 shadow-sm w-full sm:w-auto text-center">
-                        Explorar &darr;
-                    </button>
+                class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-4 z-50 mix-blend-difference text-white">
+                <span class="text-[10px] font-mono font-medium tracking-widest">01</span>
+                <div class="w-[2px] h-[150px] bg-stone-200 relative overflow-hidden rounded-full">
+                    <!-- Barra animada pelo GSAP -->
+                    <div id="progressBar" class="absolute top-0 left-0 w-full bg-white will-change-transform"
+                        style="height: 0%;"></div>
                 </div>
             </div>
 
-            <!-- Rodapé Central -->
-            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-50">
-                <span class="text-[9px] font-mono tracking-[0.3em] text-stone-400">SCROLL TO CONTROL</span>
-                <iconify-icon class="animate-blink text-2xl text-stone-400"
-                    icon="solar:mouse-circle-linear"></iconify-icon>
-            </div>
-            
-            <!-- FECHA O WRAPPER INTERNO DA UI -->
-            </div>
         </div>
 
-        <!-- Indicador Lateral Direita -->
-        <div
-            class="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 flex-col items-center gap-4 z-50 mix-blend-difference text-white">
-            <span class="text-[10px] font-mono font-medium tracking-widest">01</span>
-            <div class="w-[2px] h-[150px] bg-stone-200 relative overflow-hidden rounded-full">
-                <!-- Barra animada pelo GSAP -->
-                <div id="progressBar" class="absolute top-0 left-0 w-full bg-white will-change-transform"
-                    style="height: 0%;"></div>
-            </div>
-        </div>
-
-    </div>
-    
-    <!-- FECHA O CONTAINER DO HERO SCROLL -->
+        <!-- FECHA O CONTAINER DO HERO SCROLL -->
     </div>
 
     <!-- NOVA SEÇÃO BENTO BOX: FEATURES -->
-    <section id="features" class="relative z-20 bg-white py-24 md:py-32 px-6 lg:px-12 border-t border-stone-200">
+    <section id="features" class="relative z-20 bg-[#F3F3F3] py-24 md:py-32 px-6 lg:px-12">
+        <!-- Gradiente de transição suave acoplado ao topo da seção (scrolla junto com ela) -->
+        <div
+            class="absolute bottom-full left-0 w-full h-24 md:h-40 bg-gradient-to-t from-[#F3F3F3] to-transparent pointer-events-none">
+        </div>
         <div class="max-w-[1400px] mx-auto">
             <div class="mb-16 md:mb-24 max-w-2xl reveal">
-                <span class="text-xs font-mono uppercase text-stone-400 block mb-4 tracking-widest">02 / Engineering</span>
-                <h2 class="text-4xl md:text-6xl font-bold tracking-tighter text-stone-900 mb-6">Designed for the unknown.</h2>
+                <span class="text-xs font-mono uppercase text-stone-400 block mb-4 tracking-widest">02 /
+                    Engineering</span>
+                <h2 class="text-4xl md:text-6xl font-bold tracking-tighter text-stone-900 mb-6">Designed for the
+                    unknown.</h2>
                 <p class="text-lg text-stone-500 font-light leading-relaxed">
-                    A linha de relógios Space traz designs futuristas com um acabamento que remete à exploração espacial e ao universo.
+                    A linha de relógios Space traz designs futuristas com um acabamento que remete à exploração espacial
+                    e ao universo.
                 </p>
             </div>
 
             <!-- Bento Grid -->
             <div class="grid grid-cols-1 md:grid-cols-12 auto-rows-[minmax(300px,_auto)] gap-6">
-                
+
                 <!-- 1. Inspiração (Large Square - span 7) -->
-                <div class="md:col-span-7 bg-stone-50 rounded-3xl p-10 md:p-14 flex flex-col justify-between glow-on-hover reveal border border-stone-100">
-                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8">01 / Inspiration</span>
+                <div
+                    class="md:col-span-7 bg-stone-50 rounded-3xl p-10 md:p-14 flex flex-col justify-between glow-on-hover reveal border border-stone-100">
+                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8">01 /
+                        Inspiration</span>
                     <div class="mt-10">
-                        <h3 class="text-4xl md:text-5xl font-bold tracking-tight text-stone-900 mb-6 leading-tight">Painéis de naves e buracos negros.</h3>
-                        <p class="text-stone-500 max-w-md text-lg">Mostradores que lembram a complexidade do sistema solar e a vastidão do espaço.</p>
+                        <h3 class="text-4xl md:text-5xl font-bold tracking-tight text-stone-900 mb-6 leading-tight">
+                            Painéis de naves e buracos negros.</h3>
+                        <p class="text-stone-500 max-w-md text-lg">Mostradores que lembram a complexidade do sistema
+                            solar e a vastidão do espaço.</p>
                     </div>
                 </div>
 
                 <!-- 2. Visor (Tall - span 5) com Imagem de Fundo -->
-                <div class="md:col-span-5 bg-stone-900 text-white rounded-3xl p-10 flex flex-col justify-end glow-on-hover reveal delay-100 relative overflow-hidden group min-h-[450px]">
+                <div
+                    class="md:col-span-5 bg-stone-900 text-white rounded-3xl p-10 flex flex-col justify-end glow-on-hover reveal delay-100 relative overflow-hidden group min-h-[450px]">
                     <!-- Espaço de Imagem -->
                     <!-- Dica: Você pode trocar esse src pelo caminho da foto real do relógio depois -->
-                    <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1000&auto=format&fit=crop" 
-                         alt="Space texture" 
-                         class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-1000">
-                    
+                    <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1000&auto=format&fit=crop"
+                        alt="Space texture"
+                        class="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-1000">
+
                     <!-- Fundo em gradiente para garantir a leitura do texto sobre a imagem -->
                     <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-900/40 to-transparent"></div>
 
                     <div class="relative z-10">
-                        <span class="text-[10px] font-mono text-stone-300 uppercase tracking-widest mb-4 block drop-shadow-md">02 / Display</span>
-                        <h3 class="text-3xl font-bold tracking-tight mb-4 text-white drop-shadow-lg">Ilusão de Ótica<br>Hiperbrilhante.</h3>
-                        <p class="text-stone-200 drop-shadow-md text-sm">Display digital retangular ou analógico com acabamento de altíssimo contraste, projetado para legibilidade imediata em ambientes extremos.</p>
+                        <span
+                            class="text-[10px] font-mono text-stone-300 uppercase tracking-widest mb-4 block drop-shadow-md">02
+                            / Display</span>
+                        <h3 class="text-3xl font-bold tracking-tight mb-4 text-white drop-shadow-lg">Ilusão de
+                            Ótica<br>Hiperbrilhante.</h3>
+                        <p class="text-stone-200 drop-shadow-md text-sm">Display digital retangular ou analógico com
+                            acabamento de altíssimo contraste, projetado para legibilidade imediata em ambientes
+                            extremos.</p>
                     </div>
                 </div>
 
                 <!-- 3. Construção (Wide - span 7) -->
-                <div class="md:col-span-7 bg-stone-900 text-white rounded-3xl p-10 md:p-12 flex flex-col justify-between glow-on-hover reveal delay-200">
-                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">03 / Build</span>
+                <div
+                    class="md:col-span-7 bg-stone-900 text-white rounded-3xl p-10 md:p-12 flex flex-col justify-between glow-on-hover reveal delay-200">
+                    <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">03 /
+                        Build</span>
                     <div class="mt-6">
                         <h3 class="text-4xl font-bold tracking-tight mb-4">Metal, Policarbonato<br>e Resina.</h3>
-                        <p class="text-stone-400 max-w-md text-lg">Caixas robustas forjadas para resistir. Pulseiras ultra-resistentes em malha metálica ou silicone balístico, projetadas para uso ininterrupto.</p>
+                        <p class="text-stone-400 max-w-md text-lg">Caixas robustas forjadas para resistir. Pulseiras
+                            ultra-resistentes em malha metálica ou silicone balístico, projetadas para uso ininterrupto.
+                        </p>
                     </div>
                 </div>
 
                 <!-- 4. Funcionalidade (Square - span 5) -->
-                <div class="md:col-span-5 bg-[#141414] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal delay-300 flashlight-card border border-stone-800" onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                <div class="md:col-span-5 bg-[#141414] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal delay-300 flashlight-card border border-stone-800"
+                    onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
                     <div class="relative z-10 h-full flex flex-col justify-between">
-                        <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">04 / Performance</span>
+                        <span class="text-xs font-mono text-stone-400 uppercase tracking-widest mb-8 block">04 /
+                            Performance</span>
                         <div>
-                            <iconify-icon icon="solar:shield-check-bold-duotone" class="text-5xl text-stone-300 mb-6"></iconify-icon>
-                            <h3 class="text-3xl font-bold tracking-tight text-white mb-4">Sobrevivência<br>de 3 ATM.</h3>
-                            <p class="text-stone-400">Resistência brutal à profundidade de 30 metros. Equipado com cronógrafo de precisão quântica, calendário perpétuo e alarme tático de sobrevivência.</p>
+                            <iconify-icon icon="solar:shield-check-bold-duotone"
+                                class="text-5xl text-stone-300 mb-6"></iconify-icon>
+                            <h3 class="text-3xl font-bold tracking-tight text-white mb-4">Sobrevivência<br>de 3 ATM.
+                            </h3>
+                            <p class="text-stone-400">Resistência brutal à profundidade de 30 metros. Equipado com
+                                cronógrafo de precisão quântica, calendário perpétuo e alarme tático de sobrevivência.
+                            </p>
                         </div>
                     </div>
                 </div>
 
             </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE DIVIDER (Transição para Deep Space) -->
+    <div class="overflow-hidden py-4 bg-[#1C1C1C] border-y border-stone-800">
+        <div class="marquee-container">
+            <div class="marquee-content text-[#F3F3F3]">
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">AEROSPACE GRADE TITANIUM</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">SAPPHIRE CRYSTAL GLASS</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">QUANTUM PRECISION CORE</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+            </div>
+            <!-- Duplicate for infinite loop -->
+            <div class="marquee-content text-[#F3F3F3]" aria-hidden="true">
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">AEROSPACE GRADE TITANIUM</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">SAPPHIRE CRYSTAL GLASS</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+                <span class="text-xs font-mono uppercase tracking-widest mx-8">QUANTUM PRECISION CORE</span>
+                <span class="text-xs font-mono uppercase tracking-widest text-stone-600 mx-8">•</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOVA SEÇÃO: DEEP SPACE (Dark Mode) -->
+    <section id="deep-space"
+        class="relative z-20 bg-[#1C1C1C] text-[#F3F3F3] py-24 md:py-32 px-6 lg:px-12 grid-bg-dark overflow-hidden">
+
+        <!-- Efeito de brilho ambiente (Ambient Glow) animado -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+                class="absolute top-1/4 right-1/4 w-[400px] h-[400px] bg-stone-700 rounded-full blur-[120px] opacity-20 animate-pulse mix-blend-screen">
+            </div>
+            <div
+                class="absolute bottom-1/4 left-1/4 w-[300px] h-[300px] bg-white rounded-full blur-[100px] opacity-10 animate-pulse mix-blend-screen delay-500">
+            </div>
+        </div>
+
+        <div class="max-w-[1400px] mx-auto relative z-10">
+
+            <div class="mb-20 text-center reveal">
+                <span class="text-xs font-mono uppercase text-stone-500 block mb-4 tracking-widest">03 / Deep Space
+                    Materials</span>
+                <!-- O título com outline que vai se preencher de branco -->
+                <h2 class="text-5xl md:text-7xl font-bold tracking-tighter text-transparent mb-6"
+                    style="-webkit-text-stroke: 1px #F3F3F3;">
+                    DARK MATTER<br>
+                    <span class="text-white" style="-webkit-text-stroke: 0px;">ENGINEERING.</span>
+                </h2>
+                <p class="text-lg text-stone-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    A caixa em titânio de grau aeroespacial é microjateada e tratada termicamente, garantindo uma
+                    resistência extrema enquanto absorve a luz ao seu redor, criando uma silhueta furtiva absoluta.
+                </p>
+            </div>
+
+            <!-- Grade de Flashlight Cards para os componentes em modo escuro -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+
+                <!-- Component 1 -->
+                <div class="bg-[#121212] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal border border-stone-800 flashlight-card min-h-[350px]"
+                    onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                    <div class="relative z-10">
+                        <iconify-icon class="text-4xl text-stone-500 mb-6"
+                            icon="solar:layers-minimalistic-bold-duotone"></iconify-icon>
+                        <h4 class="text-2xl font-bold tracking-tight mb-3 text-white">Chassi de Titânio</h4>
+                        <p class="text-stone-500 text-sm leading-relaxed">Estrutura forjada em vácuo, unindo leveza
+                            incomparável com uma resistência que desafia impactos balísticos.</p>
+                    </div>
+                </div>
+
+                <!-- Component 2 -->
+                <div class="bg-[#121212] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal delay-100 border border-stone-800 flashlight-card min-h-[350px]"
+                    onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                    <div class="relative z-10">
+                        <iconify-icon class="text-4xl text-stone-500 mb-6"
+                            icon="solar:star-fall-bold-duotone"></iconify-icon>
+                        <h4 class="text-2xl font-bold tracking-tight mb-3 text-white">Cristal de Safira</h4>
+                        <p class="text-stone-500 text-sm leading-relaxed">Com sete camadas de revestimento anti-reflexo
+                            AR, proporciona nitidez absoluta sob qualquer intensidade luminosa do espaço profundo.</p>
+                    </div>
+                </div>
+
+                <!-- Component 3 -->
+                <div class="bg-[#121212] rounded-3xl p-10 flex flex-col justify-between glow-on-hover reveal delay-200 border border-stone-800 flashlight-card min-h-[350px]"
+                    onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                    <div class="relative z-10">
+                        <iconify-icon class="text-4xl text-stone-500 mb-6"
+                            icon="solar:atom-bold-duotone"></iconify-icon>
+                        <h4 class="text-2xl font-bold tracking-tight mb-3 text-white">Luminova Quântica</h4>
+                        <p class="text-stone-500 text-sm leading-relaxed">Mostradores infundidos com plasma luminescente
+                            de longa duração, permitindo leitura cristalina na escuridão total.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botão com Microinteração no centro -->
+            <div class="flex justify-center reveal delay-300">
+                <button
+                    class="beam-button bg-white text-[#1C1C1C] px-10 py-5 rounded-full text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 flex items-center gap-3 hover:scale-105 shadow-[0_0_40px_rgba(255,255,255,0.15)] group">
+                    Descobrir Materiais
+                    <iconify-icon class="text-xl group-hover:translate-x-1 transition-transform"
+                        icon="solar:arrow-right-bold-duotone"></iconify-icon>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SEÇÃO FINAL: VIDEO BACKGROUND + GLASS BOX -->
+    <section id="early-access"
+        class="relative w-full h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden z-20">
+        <!-- Background Video -->
+        <video autoplay loop muted playsinline
+            class="absolute inset-0 w-full h-full object-cover z-0 opacity-80 mix-blend-luminosity">
+            <source src="video-final.mp4" type="video/mp4">
+        </video>
+
+        <!-- Overlay escuro sutil para garantir contraste do vidro -->
+        <div class="absolute inset-0 bg-stone-950/30 z-10"></div>
+
+        <!-- Central Glass Box -->
+        <div
+            class="relative z-20 bg-[#141414]/85 backdrop-blur-xl border border-white/10 p-12 md:p-16 rounded-3xl flex flex-col items-center justify-center max-w-lg w-[90%] mx-auto shadow-[0_0_80px_rgba(0,0,0,0.6)] reveal">
+            <!-- Ícone flutuante -->
+            <div
+                class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(255,255,255,0.5)]">
+                <iconify-icon class="text-3xl text-stone-900"
+                    icon="solar:crown-minimalistic-bold-duotone"></iconify-icon>
+            </div>
+
+            <!-- Title -->
+            <h2 class="text-4xl md:text-5xl font-bold tracking-tighter text-white mb-6 font-geometric text-center">
+                Space<span class="font-light text-stone-400">Pro</span>
+            </h2>
+
+            <!-- Divider / Subtitle -->
+            <div class="w-8 h-[1px] bg-stone-600 mb-6"></div>
+            <p class="text-xs font-mono uppercase tracking-[0.3em] text-stone-400 mb-10 text-center leading-relaxed">
+                SIGNATURE SERIES <br><span class="text-[10px] mt-2 block opacity-70">EDITION 2026</span>
+            </p>
+
+            <!-- Button -->
+            <button
+                class="beam-button bg-white text-stone-900 px-8 py-4 rounded-full text-xs font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 shadow-2xl flex items-center gap-3 group">
+                Get Early Access
+                <iconify-icon class="text-lg group-hover:translate-x-1 transition-transform"
+                    icon="solar:arrow-right-linear"></iconify-icon>
+            </button>
         </div>
     </section>
 
@@ -478,7 +705,7 @@
                     } catch (e) {
                         offContext.drawImage(video, 0, 0, canvas.width, canvas.height);
                         const img = new Image();
-                        img.src = offCtx.toDataURL("image/jpeg", 0.6); 
+                        img.src = offCtx.toDataURL("image/jpeg", 0.6);
                         frames[i] = img;
                     }
                     framesLoaded++;
